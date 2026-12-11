@@ -1,0 +1,57 @@
+# Python virtual environments (including knowledge/.venv)
+.venv/
+venv/
+env/
+ENV/
+
+# Local secrets; keep sanitized configuration examples
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# Project temporary documents and processing output
+/knowledge/temp-files/
+
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+.ipynb_checkpoints/
+
+# Test coverage output
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Python packaging output
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Local model/download caches
+.cache/
+
+# Runtime logs
+*.log
+
+# Editor local state (shared VS Code settings remain trackable)
+.idea/
+.history/
+*.code-workspace
+*.swp
+*.swo
+*~
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
