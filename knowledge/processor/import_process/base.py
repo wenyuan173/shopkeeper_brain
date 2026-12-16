@@ -49,6 +49,7 @@ class BaseNode(ABC):
 
 # 子节点被实例化，（父）会执行init，会执行call
     def __call__(self, state: T) -> T:
+# 考点：父类做了什么——打印日志/节点运行状态管理
         """
         节点执行入口
 

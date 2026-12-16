@@ -15,16 +15,31 @@ from knowledge.processor.import_process.state import ImportGraphState, create_de
 
 def load_file_route(state:ImportGraphState):
     ''' 根据上传文件的分支路由 '''
-    if state.get("is_pdf_read_enabled"):
+    if state.get("is_pdf_read_enabled",False):
         return "pdf_to_md_node"
-    elif state.get("is_md_read_enabled"):
+    elif state.get("is_md_read_enabled",False):
         return "md_img_node"
-    else:
+    else: #兜底程序（都不是的情况
         return END
+    
+    '''
+    知识点1：def 函数名称(参数名称: 参数类型) -> 返回值类型（和js不一样）:
+        函数体
+        return 返回值
+    
+    知识点2：字典{A,B,C}
+            赋值：state["is_pdf_read_enabled"] = True
+            用.get()是直接取值   state.get("is_pdf_read_enabled")
+
+    知识点3： 列表list []  按位置取值，可以修改
+             元组tuple ()  按位置取值，不可修改
+             字典dict {}  按名字取值，可以修改
+    '''
 
 def create_import_graph() ->CompiledStateGraph:
+
     '''
-    流程结构:
+    创建图流程结构:
         entry_node
               │
               ├── (PDF) ──> pdf_to_md_node ──┐
@@ -46,7 +61,6 @@ def create_import_graph() ->CompiledStateGraph:
                                               v
                                              END
     '''
-
     # 1.定义状态————有state父类 state.py
 
     # 2.定义节点————在nodes文件夹
@@ -59,12 +73,17 @@ def create_import_graph() ->CompiledStateGraph:
         "bge_embedding_node": BgeEmbeddingNode(),
         "import_milvus_node": ImportMilvusNode(),
     }
+    #知识点：定义字典字典名 = {键1: 值1}
 
     # 3.创建图实例
     import_graph = StateGraph(ImportGraphState)
     for key,node in nodes.items():
         # 是元组，key代表节点前面的“”，node是后面的节点
         import_graph.add_node(key,node)
+    # 知识点1：字典遍历方式（3）
+    #       1.key遍历//2.value遍历// 3.获取所有值如上
+    # 知识点2：元组解包，两个值放入一个元组，name, age = data，data是("张三", 20)
+
 
     # 4.添加边
     import_graph.set_entry_point("entry_node")
@@ -75,7 +94,7 @@ def create_import_graph() ->CompiledStateGraph:
         {
             "pdf_to_md_node": "pdf_to_md_node",
             "md_img_node": "md_img_node",
-            "END": END,
+            END: END,
         },
     )
     import_graph.add_edge("pdf_to_md_node", "md_img_node")
@@ -87,7 +106,7 @@ def create_import_graph() ->CompiledStateGraph:
 
     # 5.编译图
     compiled_graph = import_graph.compile()
-    return import_graph
+    return compiled_graph
 
 def run_import_graph(inputState: ImportGraphState) ->ImportGraphState:
     #此处为什么要用箭头？
@@ -99,16 +118,18 @@ def run_import_graph(inputState: ImportGraphState) ->ImportGraphState:
     '''
     # 获取编译图对象
     compiled_graph = create_import_graph()
+    # 打印ASCII线框图
+    compiled_graph.get_graph().print_ascii()
 
     #创建图输入state
     # init_state = create_default_state(inputState)
 
+    #运行图
     final_state = None
     for event in compiled_graph.stream(inputState):
-        node_name,process_state = event.items() # 每个节点执行任务后，都会封装成事件对象，可以获取节点名称
-        print(f"Node:{node_name},Event:{process_state}")
-
-        final_state = process_state
+        for node_name,process_state in event.items(): # 每个节点执行任务后，都会封装成事件对象，可以获取节点名称
+            print(f"Node:{node_name},Event:{process_state}")
+            final_state = process_state
 
     print(f"最终状态：", final_state)
     return final_state
