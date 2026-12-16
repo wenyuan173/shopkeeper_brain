@@ -60,7 +60,7 @@ class PdfToMdNode(BaseNode):
         # 创建父级目录
         md_path_obj.parent.mkdir(parents=True, exist_ok=True)
         proc = subprocess.Popen(
-            args=["mineru", "parse", str(import_file_path_obj), "--tier", "basic", "-v", "-o", str(md_path_obj)],
+            args=["mineru-kit", "parse", str(import_file_path_obj), "--tier", "basic", "-v", "-o", str(md_path_obj)],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
