@@ -1,5 +1,12 @@
 '''
     导入流程md转img：
+
+    知识点1：VLM生成图片摘要
+    知识点2：正则表达式
+    知识点3：MinIO对象存储
+    知识点4：API调用的速率控制
+
+
 '''
 
 from knowledge.processor.import_process.base import BaseNode
