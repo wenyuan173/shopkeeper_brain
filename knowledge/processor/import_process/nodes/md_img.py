@@ -20,6 +20,8 @@
 
 from logging import Logger
 from pathlib import Path
+import re
+from typing import List
 
 from knowledge.processor.import_process.base import BaseNode
 from knowledge.processor.import_process.exceptions import StateFieldError
@@ -69,6 +71,31 @@ class ImageScanner:
         self.logger = logger
         self.node_name = node_name
 
+    def scan_img_dir(self, image_path_obj, md_content,image_extensions,img_content_length) ->List[ImageInfo]:
+        # 扫描图片路径，获取图片名称；从md_content中，正则匹配并找到图片位置上下文，封装ImageInfo对象，返回它的列表
+        imageinfo_list = []
+
+        # 迭代图片目录的里的资源
+        for image_path in image_path_obj.iterdir():
+            #images目录下不是文件，则是目录，就跳过
+            if not image_path.is_file():
+                continue
+            if image_path.suffix not in image_extensions:
+                continue
+
+            ctx:ImageContext = self._find_context(image_path)
+
+            image_info = ImageInfo(
+                name = image_path.name,
+                path= str(image_path),
+                path = str(image_path),
+                context=ctx
+            )
+            imageinfo_list.append(image_info)
+        # lines_list: List[str] = md_content.split(r"\n")
+        # pattern = re.compile(r"!\[.*?]\(.*?)")
+
+
 '''-------------3.VLM生成摘要 -------------'''
 class VLMSummarizer:
     def __init__(self, logger:Logger, node_name:str):
@@ -104,6 +131,7 @@ class MdToImgNode(BaseNode):
             return state
 
         # 2.图片扫描
+        imageinfo_list:List[ImageInfo] = self.image_scanner.scan_img_dir(image_path_obj,md_content,self.config.image_extensions, self.config.img_content_length)
 
         # 3.VLM生成摘要
 
