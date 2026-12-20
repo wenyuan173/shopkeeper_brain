@@ -1,5 +1,9 @@
 '''导入流程的文档切分节点。'''
 
+# 知识点1：文档切分原理
+# 知识点2：md正则表达式解析标题结构
+# 
+
 from knowledge.processor.import_process.base import BaseNode
 from knowledge.processor.import_process.state import ImportGraphState
 

@@ -94,6 +94,13 @@ class ImageScanner:
             imageinfo_list.append(image_info)
         # lines_list: List[str] = md_content.split(r"\n")
         # pattern = re.compile(r"!\[.*?]\(.*?)")
+        return imageinfo_list
+
+    def _find_context(self, image_path:str, md_content:str, img_content_length:int) ->ImageContext |None:
+        """
+            根据图片名称，从md_context中找图片位置，找到图片上下文，找到向上标题，封装ImageContext返回
+
+        """
 
 
 '''-------------3.VLM生成摘要 -------------'''
@@ -110,7 +117,9 @@ class ImageUploader:
 
 
 class MdToImgNode(BaseNode):
-    ''' PDF转换md节点 '''
+    ''' 主流程节点 
+    作用：md转img后无摘要且为本地路径
+    '''
 
     name: str = "md_to_img_node"
 
@@ -132,6 +141,9 @@ class MdToImgNode(BaseNode):
 
         # 2.图片扫描
         imageinfo_list:List[ImageInfo] = self.image_scanner.scan_img_dir(image_path_obj,md_content,self.config.image_extensions, self.config.img_content_length)
+        #接口：scan_item_scanner,
+        # 扫描图片目录，获取图片名称，找到图片位置上下文封装ImageInfo对象，返回它的列表
+
 
         # 3.VLM生成摘要
 
