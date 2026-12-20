@@ -110,7 +110,9 @@ class ImageUploader:
 
 
 class MdToImgNode(BaseNode):
-    ''' PDF转换md节点 '''
+    ''' 主流程节点 
+    作用：md转img后无摘要且为本地路径
+    '''
 
     name: str = "md_to_img_node"
 
@@ -132,6 +134,9 @@ class MdToImgNode(BaseNode):
 
         # 2.图片扫描
         imageinfo_list:List[ImageInfo] = self.image_scanner.scan_img_dir(image_path_obj,md_content,self.config.image_extensions, self.config.img_content_length)
+        #接口：scan_item_scanner,
+        # 扫描图片目录，获取图片名称，找到图片位置上下文封装ImageInfo对象，返回它的列表
+
 
         # 3.VLM生成摘要
 
